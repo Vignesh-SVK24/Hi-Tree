@@ -374,9 +374,9 @@ const StoneRig: React.FC<{
       const normalizedHeight =
         (floatOffset + STONE_CONFIG.floatAmplitude) /
         (STONE_CONFIG.floatAmplitude * 2);
-      const s = 1 - normalizedHeight * 0.07;
-      shadow.scale.set(3.85 * s, 2.35 * s, 1);
-      shadowMat.opacity = 0.84 - normalizedHeight * 0.16;
+      const s = 1 - normalizedHeight * 0.05;
+      shadow.scale.set(4.1 * s, 2.55 * s, 1);
+      shadowMat.opacity = 0.9 - normalizedHeight * 0.12;
     }
   });
 
@@ -439,9 +439,9 @@ const StoneRig: React.FC<{
 
       <mesh
         ref={shadowRef}
-        position={[0, -0.66, 0.05]}
+        position={[0, -0.58, 0.05]}
         rotation={[-Math.PI / 2, 0, 0]}
-        scale={[3.85, 2.35, 1]}
+        scale={[4.1, 2.55, 1]}
       >
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial
@@ -486,7 +486,7 @@ export const NaturalStoneScene: React.FC<NaturalStoneSceneProps> = ({
 
       <directionalLight
         position={[-4.8, 5.6, 3.8]}
-        intensity={2.25}
+        intensity={2.55}
         color="#ffe6b3"
       />
       <directionalLight

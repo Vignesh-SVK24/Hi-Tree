@@ -2,6 +2,8 @@ export type AudioMode = 'video' | 'separate';
 
 export const MEDIA_PATHS = {
   logo: './media/logo.jpg',
+  campusBg: './media/campus-bg.jpg',
+  campusBgMobile: './media/campus-bg-mobile.jpg',
   video: './media/tree.mp4',
   /** Used only when AUDIO_MODE is set to 'separate'. */
   audio: './media/audio.mp3',

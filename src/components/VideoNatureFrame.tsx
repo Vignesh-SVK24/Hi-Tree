@@ -212,14 +212,14 @@ export const VideoNatureFrame: React.FC<VideoNatureFrameProps> = ({
       </div>
 
       {/* TOP-LEFT PALM & COCONUT CLUSTER (strictly above video window) */}
-      <div className="absolute bottom-[calc(100%+8px)] -left-2 sm:-left-6 md:-left-16 [@media(max-height:500px)]:-left-3 w-[112px] sm:w-[152px] md:w-[192px] [@media(max-height:500px)]:w-[74px]">
+      <div className="absolute bottom-[calc(100%+8px)] -left-2 sm:-left-8 md:-left-20 [@media(max-height:500px)]:-left-3 w-[132px] sm:w-[188px] md:w-[244px] [@media(max-height:500px)]:w-[74px]">
         <div
           className={swayClass}
           style={
             {
               transformOrigin: '15% 92%',
-              '--vf-deg': '1.6deg',
-              animationDuration: '7.6s',
+              '--vf-deg': '2.1deg',
+              animationDuration: '7.2s',
               animationDelay: '-1.2s',
             } as React.CSSProperties
           }
@@ -227,11 +227,11 @@ export const VideoNatureFrame: React.FC<VideoNatureFrameProps> = ({
           <FramePalmSpray className="w-full h-auto" />
         </div>
         <div
-          className={`absolute bottom-0 left-2 sm:left-4 w-[52px] sm:w-[68px] md:w-[82px] [@media(max-height:500px)]:w-[34px] ${swayClass}`}
+          className={`absolute bottom-0 left-2 sm:left-5 w-[56px] sm:w-[76px] md:w-[92px] [@media(max-height:500px)]:w-[34px] ${swayClass}`}
           style={
             {
               transformOrigin: '50% 10%',
-              '--vf-deg': '1.1deg',
+              '--vf-deg': '1.3deg',
               animationDuration: '6.4s',
               animationDelay: '-2.5s',
             } as React.CSSProperties
@@ -242,14 +242,14 @@ export const VideoNatureFrame: React.FC<VideoNatureFrameProps> = ({
       </div>
 
       {/* TOP-RIGHT PALM & COCONUT CLUSTER (strictly above video window) */}
-      <div className="absolute bottom-[calc(100%+8px)] -right-2 sm:-right-6 md:-right-16 [@media(max-height:500px)]:-right-3 w-[112px] sm:w-[152px] md:w-[192px] [@media(max-height:500px)]:w-[74px]">
+      <div className="absolute bottom-[calc(100%+8px)] -right-2 sm:-right-8 md:-right-20 [@media(max-height:500px)]:-right-3 w-[132px] sm:w-[188px] md:w-[244px] [@media(max-height:500px)]:w-[74px]">
         <div
           className={swayClass}
           style={
             {
               transformOrigin: '85% 92%',
-              '--vf-deg': '1.6deg',
-              animationDuration: '8.4s',
+              '--vf-deg': '2.1deg',
+              animationDuration: '8.0s',
               animationDelay: '-3.8s',
             } as React.CSSProperties
           }
@@ -257,11 +257,11 @@ export const VideoNatureFrame: React.FC<VideoNatureFrameProps> = ({
           <FramePalmSpray flipX className="w-full h-auto" />
         </div>
         <div
-          className={`absolute bottom-0 right-2 sm:right-4 w-[52px] sm:w-[68px] md:w-[82px] [@media(max-height:500px)]:w-[34px] ${swayClass}`}
+          className={`absolute bottom-0 right-2 sm:right-5 w-[56px] sm:w-[76px] md:w-[92px] [@media(max-height:500px)]:w-[34px] ${swayClass}`}
           style={
             {
               transformOrigin: '50% 10%',
-              '--vf-deg': '1.1deg',
+              '--vf-deg': '1.3deg',
               animationDuration: '7.1s',
               animationDelay: '-0.9s',
             } as React.CSSProperties
@@ -273,35 +273,38 @@ export const VideoNatureFrame: React.FC<VideoNatureFrameProps> = ({
 
       {/* TOP-CENTER VINE SWAG (strictly above video window) */}
       <div
-        className={`absolute bottom-[calc(100%+10px)] left-1/2 -translate-x-1/2 w-[132px] sm:w-[210px] md:w-[250px] [@media(max-height:500px)]:hidden ${swayClass}`}
+        className={`absolute bottom-[calc(100%+10px)] left-1/2 -translate-x-1/2 w-[160px] sm:w-[250px] md:w-[320px] [@media(max-height:500px)]:hidden ${swayClass}`}
         style={
           {
             transformOrigin: '50% 0%',
-            '--vf-deg': '1.3deg',
-            animationDuration: '6.8s',
+            '--vf-deg': '1.6deg',
+            animationDuration: '6.5s',
             animationDelay: '-2.1s',
           } as React.CSSProperties
         }
       >
         <svg viewBox="0 0 260 44" className="w-full h-auto" fill="none">
-          <path d="M12 10 C80 30, 180 30, 248 10" stroke="#7a4e28" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M12 10 C80 30, 180 30, 248 10" stroke="#7a4e28" strokeWidth="2.1" strokeLinecap="round" />
+          <path d="M44 16 C36 6, 24 6, 18 14 C28 18, 36 18, 44 16 Z" fill="#1f7a6b" />
           <path d="M64 18 C56 8, 42 8, 36 18 C48 22, 56 22, 64 18 Z" fill="#4f8a3d" />
+          <path d="M92 22 C84 12, 72 14, 66 22 C76 26, 84 26, 92 22 Z" fill="#0b2416" />
           <path d="M118 24 C112 12, 98 12, 92 22 C102 26, 110 26, 118 24 Z" fill="#a8c96a" />
           <path d="M168 22 C176 10, 190 10, 196 20 C184 24, 176 24, 168 22 Z" fill="#1f7a6b" />
+          <path d="M194 20 C202 10, 214 12, 220 20 C210 24, 202 24, 194 20 Z" fill="#a8c96a" />
           <path d="M214 16 C222 6, 234 6, 240 14 C230 18, 222 18, 214 16 Z" fill="#4f8a3d" />
-          <circle cx="132" cy="26" r="3" fill="#e3b866" />
-          <circle cx="144" cy="24" r="2.4" fill="#f5f0df" />
+          <circle cx="132" cy="26" r="3.4" fill="#e3b866" />
+          <circle cx="144" cy="24" r="2.6" fill="#f5f0df" />
         </svg>
       </div>
 
       {/* WIDE-SCREEN LEFT & RIGHT TROPICAL CLUSTERS (strictly outside left/right video edges) */}
       <div
-        className={`hidden md:block [@media(max-height:500px)]:hidden absolute top-1/2 -translate-y-1/2 right-[calc(100%+12px)] w-[112px] lg:w-[138px] ${swayClass}`}
+        className={`hidden md:block [@media(max-height:500px)]:hidden absolute top-1/2 -translate-y-1/2 right-[calc(100%+12px)] w-[138px] lg:w-[172px] ${swayClass}`}
         style={
           {
             transformOrigin: '96% 75%',
-            '--vf-deg': '1.4deg',
-            animationDuration: '7.4s',
+            '--vf-deg': '1.8deg',
+            animationDuration: '7.0s',
             animationDelay: '-1.9s',
           } as React.CSSProperties
         }
@@ -310,12 +313,12 @@ export const VideoNatureFrame: React.FC<VideoNatureFrameProps> = ({
       </div>
 
       <div
-        className={`hidden md:block [@media(max-height:500px)]:hidden absolute top-1/2 -translate-y-1/2 left-[calc(100%+12px)] w-[112px] lg:w-[138px] ${swayClass}`}
+        className={`hidden md:block [@media(max-height:500px)]:hidden absolute top-1/2 -translate-y-1/2 left-[calc(100%+12px)] w-[138px] lg:w-[172px] ${swayClass}`}
         style={
           {
             transformOrigin: '4% 75%',
-            '--vf-deg': '1.4deg',
-            animationDuration: '8.1s',
+            '--vf-deg': '1.8deg',
+            animationDuration: '7.8s',
             animationDelay: '-4.2s',
           } as React.CSSProperties
         }
@@ -325,12 +328,12 @@ export const VideoNatureFrame: React.FC<VideoNatureFrameProps> = ({
 
       {/* BOTTOM-LEFT & BOTTOM-RIGHT SMALL DETAILS (strictly below video window) */}
       <div
-        className={`absolute top-[calc(100%+10px)] left-1 sm:left-0 md:-left-12 [@media(max-height:500px)]:top-[calc(100%+6px)] [@media(max-height:500px)]:-left-4 w-[84px] sm:w-[108px] md:w-[122px] [@media(max-height:500px)]:w-[54px] ${swayClass}`}
+        className={`absolute top-[calc(100%+10px)] left-1 sm:-left-2 md:-left-14 [@media(max-height:500px)]:top-[calc(100%+6px)] [@media(max-height:500px)]:-left-4 w-[98px] sm:w-[126px] md:w-[148px] [@media(max-height:500px)]:w-[54px] ${swayClass}`}
         style={
           {
             transformOrigin: '25% 95%',
-            '--vf-deg': '1.8deg',
-            animationDuration: '5.6s',
+            '--vf-deg': '2.2deg',
+            animationDuration: '5.4s',
             animationDelay: '-1.4s',
           } as React.CSSProperties
         }
@@ -339,12 +342,12 @@ export const VideoNatureFrame: React.FC<VideoNatureFrameProps> = ({
       </div>
 
       <div
-        className={`absolute top-[calc(100%+10px)] right-1 sm:right-0 md:-right-12 [@media(max-height:500px)]:top-[calc(100%+6px)] [@media(max-height:500px)]:-right-4 w-[84px] sm:w-[108px] md:w-[122px] [@media(max-height:500px)]:w-[54px] ${swayClass}`}
+        className={`absolute top-[calc(100%+10px)] right-1 sm:-right-2 md:-right-14 [@media(max-height:500px)]:top-[calc(100%+6px)] [@media(max-height:500px)]:-right-4 w-[98px] sm:w-[126px] md:w-[148px] [@media(max-height:500px)]:w-[54px] ${swayClass}`}
         style={
           {
             transformOrigin: '75% 95%',
-            '--vf-deg': '1.8deg',
-            animationDuration: '6.2s',
+            '--vf-deg': '2.2deg',
+            animationDuration: '6.0s',
             animationDelay: '-3.1s',
           } as React.CSSProperties
         }

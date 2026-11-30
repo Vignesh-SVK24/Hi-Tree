@@ -121,7 +121,6 @@ export const App: React.FC = () => {
 
   // Normalized per-transition scroll progress across 4 scenes (0 -> 0.333 -> 0.667 -> 1)
   const t12 = useTransform(scrollYProgress, [0, 0.333], [0, 1]);
-  const t23 = useTransform(scrollYProgress, [0.333, 0.667], [0, 1]);
   const t34 = useTransform(scrollYProgress, [0.667, 1], [0, 1]);
 
   // Intro 1 (Logo zoom-out) -> Intro 2 exit
@@ -189,7 +188,9 @@ export const App: React.FC = () => {
   // Intro-only effects, intro plants, blur, and tint fade completely before Scene 4 Video
   const introAtmosphereOpacity = useTransform(t34, [0.4, 0.85], [1, 0]);
   const introPlantsOpacity = useTransform(t34, [0.45, 0.86], [1, 0]);
-  const introWarmth = useTransform(t23, [0.2, 0.9], [0, 1]);
+  // Scene 2 & 3 Campus Background + Butterfly active through Scenes 2-3; Scene 3 Sunlit tint peaks at 0.667
+  const intro2Warmth = useTransform(scrollYProgress, [0.12, 0.30, 0.68, 0.82], [0, 1, 1, 0.35]);
+  const intro3Sunlit = useTransform(scrollYProgress, [0.46, 0.64], [0, 1]);
 
   // Plant depth parallax (0.3x, 0.6x, 1x relative to front-layer travel)
   const frontTravel = -52;
@@ -662,7 +663,8 @@ export const App: React.FC = () => {
       <Atmosphere
         activeScene={activeScene}
         introOpacity={introAtmosphereOpacity}
-        intro2Warmth={introWarmth}
+        intro2Warmth={intro2Warmth}
+        intro3Sunlit={intro3Sunlit}
         qualityTier={qualityTier}
       />
 

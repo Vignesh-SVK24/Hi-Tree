@@ -82,12 +82,12 @@ export const NatureCanvas: React.FC<NatureCanvasProps> = ({
     const pollen: PollenParticle[] = Array.from({ length: pollenCount }, (_, i) => ({
       x: seeded(i * 3 + 1) * width,
       y: seeded(i * 3 + 2) * height,
-      r: 1 + seeded(i * 3 + 3) * 2,
+      r: 1.3 + seeded(i * 3 + 3) * 2.1,
       vy: -(9 + seeded(i * 5 + 4) * 14),
       vx: (seeded(i * 5 + 5) - 0.5) * 8,
       phase: seeded(i * 7 + 6) * Math.PI * 2,
       gold: i % 3 === 0,
-      alpha: 0.25 + seeded(i * 7 + 7) * 0.4,
+      alpha: 0.36 + seeded(i * 7 + 7) * 0.42,
     }));
 
     const fireflies: Firefly[] = Array.from({ length: fireflyCount }, (_, i) => {
@@ -170,18 +170,18 @@ export const NatureCanvas: React.FC<NatureCanvasProps> = ({
 
           // Soft irregular glow (no rapid flashing)
           const pulse =
-            0.35 +
+            0.42 +
             0.32 * Math.sin(t * 0.9 + f.phase1) +
             0.22 * Math.sin(t * 0.47 + f.phase2);
-          const alpha = Math.max(0.08, Math.min(0.75, pulse)) * fireflyMix;
+          const alpha = Math.max(0.14, Math.min(0.86, pulse)) * fireflyMix;
 
-          const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 5.2);
+          const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 6.0);
           grad.addColorStop(0, `rgba(245, 240, 223, ${alpha.toFixed(2)})`);
-          grad.addColorStop(0.35, `rgba(227, 184, 102, ${(alpha * 0.65).toFixed(2)})`);
+          grad.addColorStop(0.35, `rgba(227, 184, 102, ${(alpha * 0.72).toFixed(2)})`);
           grad.addColorStop(1, 'rgba(227, 184, 102, 0)');
 
           ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r * 5.2, 0, Math.PI * 2);
+          ctx.arc(f.x, f.y, f.r * 6.0, 0, Math.PI * 2);
           ctx.fillStyle = grad;
           ctx.fill();
         }

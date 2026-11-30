@@ -24,10 +24,10 @@ export const LogoReveal: React.FC<LogoRevealProps> = ({
     <div className={`relative flex items-center justify-center ${className}`}>
       <motion.div
         aria-hidden="true"
-        className="absolute -inset-10 rounded-full pointer-events-none"
+        className="absolute -inset-12 rounded-full pointer-events-none"
         style={{
           background:
-            'radial-gradient(circle, rgba(227, 184, 102, 0.24) 0%, rgba(122, 154, 74, 0.16) 45%, transparent 72%)',
+            'radial-gradient(circle, rgba(227, 184, 102, 0.30) 0%, rgba(79, 138, 61, 0.22) 44%, transparent 72%)',
         }}
         initial={{ opacity: 0, scale: 1.45 }}
         animate={{ opacity: 1, scale: 1 }}

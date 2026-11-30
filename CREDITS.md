@@ -16,6 +16,7 @@
 
 ## User-Provided Assets
 - `public/media/logo.jpg` — Provided by the user (Hindusthan College of Engineering and Technology / Hindusthan Educational and Charitable Trust logo).
+- `public/media/campus-bg.jpg` & `public/media/campus-bg-mobile.jpg` — Provided by the user (Hindusthan campus background images for desktop/landscape and portrait mobile across the College & Department intro scenes).
 - `public/media/tree.mp4` — Provided by the user (Talking Tree background video with embedded audio).
 
 ## Original Project Assets

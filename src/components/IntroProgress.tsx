@@ -12,7 +12,7 @@ export const IntroProgress: React.FC<IntroProgressProps> = ({ activeScene }) => 
     <div
       role="status"
       aria-label={`Intro progress: scene ${activeScene} of 3`}
-      className="fixed left-4 top-1/2 -translate-y-1/2 z-30 hidden sm:flex max-[540px]:hidden flex-col items-center gap-3 pointer-events-none"
+      className="fixed left-4 top-1/2 -translate-y-1/2 z-30 hidden sm:flex max-[540px]:hidden flex-col items-center gap-2.5 pointer-events-none rounded-full bg-[#06150d]/60 backdrop-blur-md border border-[#cfebd3]/15 px-1.5 py-2.5"
     >
       <span className="sr-only">Intro {activeScene} of 3</span>
       {[1, 2, 3].map((step) => {

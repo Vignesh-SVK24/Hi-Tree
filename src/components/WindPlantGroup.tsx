@@ -14,12 +14,12 @@ const SPECIES_WIND: Record<
   PlantSpecies,
   { deg: number; minSec: number; maxSec: number; origin: [number, number] }
 > = {
-  palm: { deg: 2.5, minSec: 7, maxSec: 9, origin: [4, 10] },
-  fern: { deg: 2, minSec: 5, maxSec: 7, origin: [10, 92] },
-  broad: { deg: 1.5, minSec: 6, maxSec: 8, origin: [8, 94] },
-  vine: { deg: 3, minSec: 6, maxSec: 10, origin: [48, 0] },
-  grass: { deg: 4, minSec: 3, maxSec: 5, origin: [46, 98] },
-  bud: { deg: 2.5, minSec: 4, maxSec: 5.5, origin: [46, 94] },
+  palm: { deg: 4.2, minSec: 5.8, maxSec: 8.2, origin: [4, 10] },
+  fern: { deg: 3.6, minSec: 4.5, maxSec: 6.5, origin: [10, 92] },
+  broad: { deg: 2.8, minSec: 5.0, maxSec: 7.0, origin: [8, 94] },
+  vine: { deg: 5.0, minSec: 5.0, maxSec: 8.5, origin: [48, 0] },
+  grass: { deg: 6.2, minSec: 2.8, maxSec: 4.4, origin: [46, 98] },
+  bud: { deg: 4.2, minSec: 3.5, maxSec: 5.0, origin: [46, 94] },
 };
 
 // Deterministic seeded float in [0, 1)

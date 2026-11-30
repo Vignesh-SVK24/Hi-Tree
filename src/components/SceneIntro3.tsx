@@ -2,7 +2,7 @@ import React, { useCallback, useRef } from 'react';
 import { motion, useInView, useReducedMotion, type MotionValue } from 'motion/react';
 import { handleGlassPointerMove } from '../utils/glassPointer';
 import { LeafIcon } from './Icons';
-import { ScrambleDecodeText } from './ScrambleDecodeText';
+import { BlurInText } from './BlurInText';
 
 interface SceneIntro3Props {
   onComplete?: () => void;
@@ -15,7 +15,7 @@ interface SceneIntro3Props {
 const ENTRANCE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 /**
- * Intro 3: Department name with Scramble Decode animation and Obsidian (Balthazar) font at reduced size + Presents pill.
+ * Intro 3: Department name with Blur In animation and Obsidian (Balthazar) font at reduced size + Presents pill.
  */
 export const SceneIntro3: React.FC<SceneIntro3Props> = ({
   onComplete,
@@ -67,11 +67,11 @@ export const SceneIntro3: React.FC<SceneIntro3Props> = ({
               }
         }
       >
-        <ScrambleDecodeText
+        <BlurInText
           text="Artificial Intelligence and Machine Learning"
           as="h2"
           className="font-department font-normal text-2xl sm:text-3xl md:text-4xl lg:text-5xl [@media(max-height:500px)]:text-xl leading-[1.15] tracking-[0.01em] max-w-3xl text-center text-[#f5f0df] text-balance px-3 drop-shadow-[0_4px_20px_rgba(6,21,13,0.95)]"
-          delayMs={120}
+          delayOffset={0.08}
           onComplete={handleDecodeComplete}
         />
 

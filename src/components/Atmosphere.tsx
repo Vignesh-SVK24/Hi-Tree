@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, useReducedMotion, type MotionValue } from 'motion/react';
+import { MEDIA_PATHS } from '../config/media';
 import type { QualityTier } from '../utils/useQualityTier';
 import { NatureCanvas } from './NatureCanvas';
 
@@ -7,6 +8,7 @@ interface AtmosphereProps {
   activeScene: 1 | 2 | 3 | 4;
   introOpacity: MotionValue<number>;
   intro2Warmth: MotionValue<number>;
+  intro3Sunlit: MotionValue<number>;
   qualityTier: QualityTier;
 }
 
@@ -18,26 +20,26 @@ const SUNLIGHT_RAYS = [
 ];
 
 const MIST_LAYERS = [
-  { bottom: '0%', height: '28vh', duration: '34s', delay: '0s', alpha: '0.1', mobile: true },
-  { bottom: '6%', height: '24vh', duration: '44s', delay: '-14s', alpha: '0.075', mobile: true },
-  { bottom: '12%', height: '20vh', duration: '49s', delay: '-22s', alpha: '0.055', mobile: false },
+  { bottom: '0%', height: '34vh', duration: '34s', delay: '0s', alpha: '0.19', mobile: true },
+  { bottom: '7%', height: '28vh', duration: '44s', delay: '-14s', alpha: '0.14', mobile: true },
+  { bottom: '14%', height: '22vh', duration: '49s', delay: '-22s', alpha: '0.09', mobile: false },
 ];
 
 const FALLING_LEAVES = [
-  { left: '8%', duration: '11.5s', delay: '-2s', color: '#6fa845', size: 16, mobile: true },
-  { left: '18%', duration: '13.8s', delay: '-7s', color: '#4f8a3d', size: 14, mobile: false },
-  { left: '78%', duration: '10.4s', delay: '-4s', color: '#a8c96a', size: 15, mobile: true },
-  { left: '88%', duration: '14.2s', delay: '-9s', color: '#6fa845', size: 13, mobile: true },
-  { left: '12%', duration: '12.6s', delay: '-5.5s', color: '#7a9a4a', size: 14, mobile: false },
-  { left: '83%', duration: '9.8s', delay: '-1.5s', color: '#4f8a3d', size: 16, mobile: false },
+  { left: '8%', duration: '11.5s', delay: '-2s', color: '#6fa845', size: 17, mobile: true },
+  { left: '18%', duration: '13.8s', delay: '-7s', color: '#4f8a3d', size: 15, mobile: false },
+  { left: '78%', duration: '10.4s', delay: '-4s', color: '#a8c96a', size: 16, mobile: true },
+  { left: '88%', duration: '14.2s', delay: '-9s', color: '#6fa845', size: 14, mobile: true },
+  { left: '12%', duration: '12.6s', delay: '-5.5s', color: '#7a9a4a', size: 15, mobile: false },
+  { left: '83%', duration: '9.8s', delay: '-1.5s', color: '#4f8a3d', size: 17, mobile: false },
 ];
 
 const DEW_GLINTS = [
-  { left: '9%', top: '12%', duration: '6.5s', delay: '0.8s', mobile: true },
-  { left: '89%', top: '14%', duration: '7.8s', delay: '3.2s', mobile: true },
-  { left: '14%', top: '86%', duration: '8.4s', delay: '1.9s', mobile: true },
-  { left: '85%', top: '82%', duration: '7.1s', delay: '4.5s', mobile: false },
-  { left: '7%', top: '48%', duration: '9.2s', delay: '2.6s', mobile: false },
+  { left: '11%', top: '13%', duration: '5.5s', delay: '0.4s', mobile: true },
+  { left: '88%', top: '15%', duration: '6.4s', delay: '1.8s', mobile: true },
+  { left: '8%', top: '44%', duration: '6.9s', delay: '1.1s', mobile: true },
+  { left: '91%', top: '48%', duration: '6.1s', delay: '2.9s', mobile: false },
+  { left: '13%', top: '87%', duration: '5.8s', delay: '2.2s', mobile: false },
 ];
 
 /**
@@ -51,6 +53,7 @@ export const Atmosphere: React.FC<AtmosphereProps> = ({
   activeScene,
   introOpacity,
   intro2Warmth,
+  intro3Sunlit,
   qualityTier,
 }) => {
   const prefersReducedMotion = Boolean(useReducedMotion());
@@ -94,13 +97,38 @@ export const Atmosphere: React.FC<AtmosphereProps> = ({
           }}
         />
 
-        {/* Intro 2: Warm Morning */}
+        {/* Intro 2 & 3: Campus Background Image with dark-forest readability scrim */}
+        <motion.div
+          className="absolute inset-0"
+          style={{ opacity: intro2Warmth }}
+        >
+          <picture className="block w-full h-full">
+            <source
+              media="(max-width: 767px) and (orientation: portrait)"
+              srcSet={MEDIA_PATHS.campusBgMobile}
+            />
+            <img
+              src={MEDIA_PATHS.campusBg}
+              alt=""
+              className="w-full h-full object-cover object-center"
+            />
+          </picture>
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse at 50% 48%, rgba(6, 21, 13, 0.56) 0%, rgba(6, 21, 13, 0.34) 72%), linear-gradient(180deg, rgba(6, 21, 13, 0.46) 0%, rgba(6, 21, 13, 0.62) 52%, rgba(6, 21, 13, 0.74) 100%)',
+            }}
+          />
+        </motion.div>
+
+        {/* Intro 3: Sunlit Golden Clearing tint */}
         <motion.div
           className="absolute inset-0"
           style={{
-            opacity: intro2Warmth,
+            opacity: intro3Sunlit,
             background:
-              'radial-gradient(circle at 35% 15%, rgba(227, 184, 102, 0.16) 0%, transparent 56%), linear-gradient(180deg, #081c11 0%, #14432a 50%, #07170e 100%)',
+              'radial-gradient(circle at 38% 14%, rgba(227, 184, 102, 0.22) 0%, rgba(20, 67, 42, 0.18) 48%, transparent 76%)',
           }}
         />
       </motion.div>
@@ -119,7 +147,7 @@ export const Atmosphere: React.FC<AtmosphereProps> = ({
             animationDuration: ray.duration,
             animationDelay: ray.delay,
             background:
-              'linear-gradient(180deg, rgba(227, 184, 102, 0.16) 0%, rgba(245, 240, 223, 0.05) 48%, transparent 86%)',
+              'linear-gradient(180deg, rgba(227, 184, 102, 0.24) 0%, rgba(245, 240, 223, 0.08) 50%, transparent 88%)',
           }}
         />
       ))}
