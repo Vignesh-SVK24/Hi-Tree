@@ -36,11 +36,63 @@ export const App: React.FC = () => {
   const [audioProgress, setAudioProgress] = useState(0);
 
   const audioFinishedRef = useRef(false);
+  const hasStartedUnmutedRef = useRef(false);
   const inVideoSceneRef = useRef(false);
   const wasPlayingBeforeLeaveRef = useRef(false);
   const autoTimersRef = useRef<number[]>([]);
   const autoCancelledRef = useRef(false);
   const highestAutoStageRef = useRef<1 | 2 | 3 | 4>(1);
+
+  // Restore smooth scroll & snap after initial Scene 1 reset, and ensure reload/bfcache starts at Scene 1
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    const resetToScene1 = () => {
+      const html = document.documentElement;
+      html.style.scrollBehavior = 'auto';
+      html.style.scrollSnapType = 'none';
+      if (window.location.hash) {
+        window.history.replaceState(
+          null,
+          '',
+          window.location.pathname + window.location.search
+        );
+      }
+      window.scrollTo(0, 0);
+      setActiveScene(1);
+      setStoneActive(true);
+      highestAutoStageRef.current = 1;
+      autoCancelledRef.current = false;
+      window.requestAnimationFrame(() => {
+        window.scrollTo(0, 0);
+        html.style.scrollBehavior = '';
+        html.style.scrollSnapType = '';
+      });
+    };
+
+    resetToScene1();
+
+    const handleBeforeUnload = () => {
+      document.documentElement.style.scrollBehavior = 'auto';
+      document.documentElement.style.scrollSnapType = 'none';
+      window.scrollTo(0, 0);
+    };
+    const handlePageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) {
+        resetToScene1();
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('hashchange', resetToScene1);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('hashchange', resetToScene1);
+    };
+  }, []);
 
   const clearAutoTimers = useCallback(() => {
     autoTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -337,6 +389,9 @@ export const App: React.FC = () => {
         setSoundBlocked(true);
       } else {
         setSoundBlocked(false);
+        if (!shouldMute) {
+          hasStartedUnmutedRef.current = true;
+        }
       }
     } catch {
       video.muted = true;
@@ -461,17 +516,27 @@ export const App: React.FC = () => {
   const handlePlaySound = async () => {
     const video = videoRef.current;
     const audio = audioRef.current;
+    const shouldRestartFromZero =
+      !hasStartedUnmutedRef.current || audioFinishedRef.current;
+
     setAudioUnlocked(true);
     setIsMuted(false);
     setSoundBlocked(false);
     setNeedsResume(false);
 
     if (AUDIO_MODE === 'separate') {
+      if (shouldRestartFromZero) {
+        audioFinishedRef.current = false;
+        setAudioProgress(0);
+        if (video) video.currentTime = 0;
+        if (audio) audio.currentTime = 0;
+      }
       if (video && video.paused) void video.play().catch(() => {});
       if (audio) {
         audio.muted = false;
         try {
           await audio.play();
+          hasStartedUnmutedRef.current = true;
           setIsPlaying(true);
         } catch {
           setAudioFailed(true);
@@ -481,14 +546,16 @@ export const App: React.FC = () => {
     }
 
     if (!video) return;
-    if (audioFinishedRef.current) {
+    if (shouldRestartFromZero) {
       audioFinishedRef.current = false;
+      setAudioProgress(0);
       video.currentTime = 0;
     }
     video.loop = false;
     video.muted = false;
     try {
       await video.play();
+      hasStartedUnmutedRef.current = true;
       setIsPlaying(true);
     } catch {
       setSoundBlocked(true);
@@ -580,6 +647,7 @@ export const App: React.FC = () => {
     video.loop = false;
     video.currentTime = 0;
     video.muted = isMuted;
+    hasStartedUnmutedRef.current = !isMuted;
     try {
       await video.play();
       setIsPlaying(true);
