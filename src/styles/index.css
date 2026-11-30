@@ -1,0 +1,421 @@
+@import "tailwindcss";
+
+@theme {
+  --font-heading: 'Instrument Serif', Georgia, serif;
+  --font-college: 'Fertigo Pro', 'Fertigo', 'Ovo', Georgia, serif;
+  --font-department: 'Balthazar', Georgia, serif;
+  --font-body: 'Barlow', system-ui, -apple-system, sans-serif;
+
+  --color-deep-forest: #06150d;
+  --color-forest-green: #14432a;
+  --color-leaf-green: #4f8a3d;
+  --color-moss: #7a9a4a;
+  --color-soft-mint: #cfebd3;
+  --color-warm-cream: #f5f0df;
+  --color-sunlight-gold: #e3b866;
+  --color-stone-gray: #777c70;
+}
+
+:root {
+  /* 8px Spacing Scale */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-5: 2.5rem;
+  --space-6: 3rem;
+
+  /* Shape & Motion Tokens */
+  --radius-pill: 9999px;
+  --glass-lift-hover: -2px;
+  --glass-scale-active: 0.97;
+  --focus-ring-color: #e3b866;
+}
+
+@layer base {
+  html {
+    background-color: #06150d;
+    color: #f5f0df;
+    font-family: var(--font-body);
+    scroll-snap-type: y proximity;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    background-color: #06150d;
+    color: #f5f0df;
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+}
+
+@layer components {
+  /* Liquid Glass: subtle green-tinted glass */
+  .liquid-glass {
+    --mx: 50%;
+    --my: 15%;
+    position: relative;
+    overflow: hidden;
+    color: #f5f0df;
+    text-shadow: 0 1px 2px rgba(6, 21, 13, 0.88);
+    background:
+      radial-gradient(
+        130px circle at var(--mx) var(--my),
+        rgba(245, 240, 223, 0.18),
+        transparent 70%
+      ),
+      rgba(20, 67, 42, 0.36);
+    background-blend-mode: luminosity;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: none;
+    box-shadow:
+      0 6px 22px rgba(3, 12, 7, 0.38),
+      inset 0 1px 1.5px rgba(245, 240, 223, 0.24);
+    transition: transform 0.2s ease, opacity 0.25s ease, box-shadow 0.2s ease;
+  }
+
+  .liquid-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.4px;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(245, 240, 223, 0.5) 0%,
+      rgba(207, 235, 211, 0.18) 20%,
+      rgba(207, 235, 211, 0) 40%,
+      rgba(207, 235, 211, 0) 60%,
+      rgba(207, 235, 211, 0.18) 80%,
+      rgba(245, 240, 223, 0.48) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  /* Liquid Glass: stronger green-tinted glass */
+  .liquid-glass-strong {
+    --mx: 50%;
+    --my: 15%;
+    position: relative;
+    overflow: hidden;
+    color: #f5f0df;
+    text-shadow: 0 1px 3px rgba(6, 21, 13, 0.92);
+    background:
+      radial-gradient(
+        150px circle at var(--mx) var(--my),
+        rgba(245, 240, 223, 0.24),
+        transparent 70%
+      ),
+      rgba(20, 67, 42, 0.52);
+    background-blend-mode: luminosity;
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    border: none;
+    box-shadow:
+      4px 6px 18px rgba(0, 0, 0, 0.3),
+      inset 0 1px 1.5px rgba(245, 240, 223, 0.26);
+    transition: transform 0.2s ease, opacity 0.25s ease, box-shadow 0.2s ease;
+  }
+
+  .liquid-glass-strong::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.4px;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(245, 240, 223, 0.54) 0%,
+      rgba(207, 235, 211, 0.22) 20%,
+      rgba(207, 235, 211, 0) 40%,
+      rgba(207, 235, 211, 0) 60%,
+      rgba(207, 235, 211, 0.22) 80%,
+      rgba(245, 240, 223, 0.5) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .glass-interactive:hover {
+      transform: translateY(var(--glass-lift-hover));
+    }
+  }
+
+  .glass-interactive:active {
+    transform: scale(var(--glass-scale-active));
+  }
+
+  .glass-shine::after {
+    content: "";
+    position: absolute;
+    top: -20%;
+    left: -60%;
+    width: 45%;
+    height: 140%;
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      rgba(245, 240, 223, 0.28) 50%,
+      transparent 100%
+    );
+    pointer-events: none;
+    animation: singleShineSweep 1.25s ease-out 0.9s 1 forwards;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .liquid-glass,
+  .liquid-glass-strong {
+    background: rgba(20, 67, 42, 0.92);
+  }
+}
+
+/* Video Nature Frame gentle sway */
+@keyframes vframeSway {
+  0%,
+  100% {
+    transform: rotate(calc(var(--vf-deg, 1.5deg) * -1));
+  }
+  50% {
+    transform: rotate(var(--vf-deg, 1.5deg));
+  }
+}
+
+.vframe-sway {
+  animation: vframeSway ease-in-out infinite;
+  will-change: transform;
+}
+
+.focus-ring-gold:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 3px;
+}
+
+@keyframes singleShineSweep {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(460%);
+    opacity: 0;
+  }
+}
+
+@keyframes gentleFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes speciesSway {
+  0%,
+  100% {
+    transform: rotate(calc(var(--sway-deg, 2deg) * var(--sway-mult, 1) * -1));
+  }
+  50% {
+    transform: rotate(calc(var(--sway-deg, 2deg) * var(--sway-mult, 1)));
+  }
+}
+
+.plant-sway {
+  animation-name: speciesSway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.plant-wind-extra {
+  transform: rotate(var(--wind-extra, 0deg));
+  will-change: transform;
+}
+
+.plant-pointer-layer {
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+  will-change: transform;
+}
+
+.animations-paused .plant-sway,
+.animations-paused .vframe-sway,
+.animations-paused .nature-ray,
+.animations-paused .nature-mist,
+.animations-paused .nature-fall,
+.animations-paused .nature-dew,
+.animations-paused .nature-butterfly,
+.animations-paused .butterfly-wing {
+  animation-play-state: paused;
+}
+
+@keyframes rayOpacityShift {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes mistDrift {
+  0% {
+    transform: translate3d(-6%, 0, 0);
+  }
+  50% {
+    transform: translate3d(6%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-6%, 0, 0);
+  }
+}
+
+@keyframes leafFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(28px, 46vh, 0) rotate(110deg);
+  }
+  88% {
+    opacity: 0.62;
+  }
+  100% {
+    transform: translate3d(-18px, 108vh, 0) rotate(240deg);
+    opacity: 0;
+  }
+}
+
+@keyframes dewSparkle {
+  0%,
+  72%,
+  100% {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  84% {
+    opacity: 0.85;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes butterflyFlight {
+  0% {
+    transform: translate3d(-10vw, 18vh, 0) rotate(12deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  35% {
+    transform: translate3d(24vw, 6vh, 0) rotate(6deg);
+  }
+  65% {
+    transform: translate3d(62vw, 14vh, 0) rotate(-8deg);
+  }
+  90% {
+    opacity: 0.88;
+  }
+  100% {
+    transform: translate3d(98vw, 2vh, 0) rotate(8deg);
+    opacity: 0;
+  }
+}
+
+@keyframes butterflyWing {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.32);
+  }
+}
+
+.nature-ray {
+  animation: rayOpacityShift ease-in-out infinite;
+  will-change: opacity;
+}
+
+.nature-mist {
+  animation: mistDrift ease-in-out infinite;
+  will-change: transform;
+}
+
+.nature-fall {
+  animation: leafFall linear infinite;
+  will-change: transform, opacity;
+}
+
+.nature-dew {
+  animation: dewSparkle ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.nature-butterfly {
+  animation: butterflyFlight 22s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.butterfly-wing {
+  transform-origin: center;
+  animation: butterflyWing 0.36s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-scroll-hint,
+  .plant-sway,
+  .vframe-sway,
+  .nature-ray,
+  .nature-mist,
+  .nature-fall,
+  .nature-dew,
+  .nature-butterfly,
+  .butterfly-wing,
+  .glass-shine::after {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .nature-fall,
+  .nature-dew,
+  .nature-butterfly {
+    display: none !important;
+  }
+
+  .plant-wind-extra,
+  .plant-pointer-layer {
+    transform: none !important;
+  }
+
+  .glass-interactive:hover {
+    transform: none;
+  }
+}

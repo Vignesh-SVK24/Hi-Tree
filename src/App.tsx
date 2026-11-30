@@ -1,0 +1,701 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'motion/react';
+import { Atmosphere } from './components/Atmosphere';
+import { IntroProgress } from './components/IntroProgress';
+import { NaturalStone } from './components/NaturalStone';
+import { PlantFrame } from './components/PlantFrame';
+import { SceneIntro1 } from './components/SceneIntro1';
+import { SceneIntro2 } from './components/SceneIntro2';
+import { SceneIntro3 } from './components/SceneIntro3';
+import { SceneVideo } from './components/SceneVideo';
+import { AUDIO_MODE, PLANT_LAYER_CONFIG } from './config/media';
+import { useQualityTier } from './utils/useQualityTier';
+
+export const App: React.FC = () => {
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  const videoSectionRef = useRef<HTMLElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const [activeScene, setActiveScene] = useState<1 | 2 | 3 | 4>(1);
+  const [stoneActive, setStoneActive] = useState(true);
+  const qualityTier = useQualityTier(prefersReducedMotion, stoneActive);
+  const [audioUnlocked, setAudioUnlocked] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  const [soundBlocked, setSoundBlocked] = useState(false);
+  const [needsResume, setNeedsResume] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const [audioFailed, setAudioFailed] = useState(false);
+  const [audioProgress, setAudioProgress] = useState(0);
+
+  const audioFinishedRef = useRef(false);
+  const inVideoSceneRef = useRef(false);
+  const wasPlayingBeforeLeaveRef = useRef(false);
+  const autoTimersRef = useRef<number[]>([]);
+  const autoCancelledRef = useRef(false);
+  const highestAutoStageRef = useRef<1 | 2 | 3 | 4>(1);
+
+  const clearAutoTimers = useCallback(() => {
+    autoTimersRef.current.forEach((id) => window.clearTimeout(id));
+    autoTimersRef.current = [];
+  }, []);
+
+  const cancelAutoAdvance = useCallback(() => {
+    autoCancelledRef.current = true;
+    clearAutoTimers();
+  }, [clearAutoTimers]);
+
+  const { scrollYProgress } = useScroll();
+
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    setStoneActive(latest < 0.92);
+    if (latest < 0.18) {
+      setActiveScene(1);
+    } else if (latest < 0.5) {
+      setActiveScene(2);
+    } else if (latest < 0.84) {
+      setActiveScene(3);
+    } else {
+      setActiveScene(4);
+    }
+  });
+
+  // Normalized per-transition scroll progress across 4 scenes (0 -> 0.333 -> 0.667 -> 1)
+  const t12 = useTransform(scrollYProgress, [0, 0.333], [0, 1]);
+  const t23 = useTransform(scrollYProgress, [0.333, 0.667], [0, 1]);
+  const t34 = useTransform(scrollYProgress, [0.667, 1], [0, 1]);
+
+  // Intro 1 (Logo zoom-out) -> Intro 2 exit
+  const intro1Y = useTransform(t12, [0, 0.55], [0, -80]);
+  const intro1Scale = useTransform(t12, [0, 0.55], [1, 0.9]);
+  const intro1Opacity = useTransform(t12, [0, 0.5], [1, 0]);
+  const intro1Filter = useTransform(t12, [0, 0.5], ['blur(0px)', 'blur(8px)']);
+
+  // Intro 2 (College Mask Rise) focus & exit
+  const intro2Y = useTransform(
+    scrollYProgress,
+    [0.14, 0.333, 0.54],
+    [40, 0, -80]
+  );
+  const intro2Scale = useTransform(
+    scrollYProgress,
+    [0.14, 0.333, 0.54],
+    [0.95, 1, 0.92]
+  );
+  const intro2Opacity = useTransform(
+    scrollYProgress,
+    [0.14, 0.28, 0.38, 0.52],
+    [0, 1, 1, 0]
+  );
+  const intro2Filter = useTransform(
+    scrollYProgress,
+    [0.14, 0.28, 0.38, 0.52],
+    ['blur(8px)', 'blur(0px)', 'blur(0px)', 'blur(8px)']
+  );
+
+  // Intro 3 (Department Scramble Decode + Presents) focus & exit
+  const intro3Scale = useTransform(
+    scrollYProgress,
+    [0.46, 0.667, 0.82],
+    [0.96, 1, 1.06]
+  );
+  const intro3Opacity = useTransform(
+    scrollYProgress,
+    [0.46, 0.6, 0.68, 0.81],
+    [0, 1, 1, 0]
+  );
+  const intro3Filter = useTransform(
+    scrollYProgress,
+    [0.46, 0.6, 0.68, 0.81],
+    ['blur(8px)', 'blur(0px)', 'blur(0px)', 'blur(8px)']
+  );
+
+  // Stone depth motion across 3 intros -> gliding down out before Video
+  const stoneY = useTransform(
+    scrollYProgress,
+    [0, 0.333, 0.667, 0.9],
+    ['2vh', '10vh', '14vh', '108vh']
+  );
+  const stoneScale = useTransform(
+    scrollYProgress,
+    [0, 0.333, 0.667, 0.9],
+    [1, 0.92, 0.86, 0.68]
+  );
+  const stoneOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.68, 0.89],
+    [1, 0.86, 0]
+  );
+
+  // Intro-only effects, intro plants, blur, and tint fade completely before Scene 4 Video
+  const introAtmosphereOpacity = useTransform(t34, [0.4, 0.85], [1, 0]);
+  const introPlantsOpacity = useTransform(t34, [0.45, 0.86], [1, 0]);
+  const introWarmth = useTransform(t23, [0.2, 0.9], [0, 1]);
+
+  // Plant depth parallax (0.3x, 0.6x, 1x relative to front-layer travel)
+  const frontTravel = -52;
+  const plantsBackY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    [0, frontTravel * PLANT_LAYER_CONFIG.back.scrollMultiplier]
+  );
+  const plantsMidY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    [0, frontTravel * PLANT_LAYER_CONFIG.middle.scrollMultiplier]
+  );
+  const plantsFrontY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    [0, frontTravel * PLANT_LAYER_CONFIG.front.scrollMultiplier]
+  );
+
+  // Staged leaf curtain opening during Intro 3 -> Video (t34: 0.1..0.8)
+  const curtainTopY = useTransform(t34, [0.15, 0.78], ['0%', '-72%']);
+  const curtainFrontLeftX = useTransform(
+    scrollYProgress,
+    [0, 0.667, 0.7, 0.86],
+    ['0%', '-6%', '-6%', '-82%']
+  );
+  const curtainFrontRightX = useTransform(
+    scrollYProgress,
+    [0, 0.667, 0.7, 0.86],
+    ['0%', '6%', '6%', '82%']
+  );
+  const curtainMidLeftX = useTransform(
+    scrollYProgress,
+    [0, 0.667, 0.74, 0.9],
+    ['0%', '-5%', '-5%', '-76%']
+  );
+  const curtainMidRightX = useTransform(
+    scrollYProgress,
+    [0, 0.667, 0.74, 0.9],
+    ['0%', '5%', '5%', '76%']
+  );
+  const curtainBackLeftX = useTransform(
+    scrollYProgress,
+    [0, 0.667, 0.78, 0.94],
+    ['0%', '-4%', '-4%', '-70%']
+  );
+  const curtainBackRightX = useTransform(
+    scrollYProgress,
+    [0, 0.667, 0.78, 0.94],
+    ['0%', '4%', '4%', '70%']
+  );
+  const curtainOpacity = useTransform(t34, [0.1, 0.85], [1, 0.25]);
+
+  // Video grows from smaller rounded window (28px) to square-cornered centered 16:9 window
+  const videoScale = useTransform(t34, [0.15, 0.85], [0.82, 1]);
+  const videoRadius = useTransform(t34, [0.15, 0.85], ['28px', '0px']);
+  const videoOpacity = useTransform(t34, [0.08, 0.75], [0.3, 1]);
+  const videoFilter = useTransform(
+    t34,
+    [0.15, 0.85],
+    ['blur(6px)', 'blur(0px)']
+  );
+
+  const unlockMediaSilently = useCallback(() => {
+    setAudioUnlocked(true);
+    const target: HTMLMediaElement | null =
+      AUDIO_MODE === 'separate' ? audioRef.current : videoRef.current;
+    if (!target) return;
+
+    const prevMuted = target.muted;
+    target.muted = true;
+    target
+      .play()
+      .then(() => {
+        if (!inVideoSceneRef.current) {
+          target.pause();
+          target.currentTime = 0;
+        }
+        target.muted = prevMuted;
+      })
+      .catch(() => {
+        target.muted = prevMuted;
+      });
+  }, []);
+
+  const scrollToScene = useCallback((id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
+
+  // Cancel automatic advancement only if user manually scrolls or uses navigation keys
+  useEffect(() => {
+    if (prefersReducedMotion || autoCancelledRef.current) return undefined;
+
+    const cancelOnUserScroll = () => {
+      cancelAutoAdvance();
+    };
+    const cancelOnKey = (e: KeyboardEvent) => {
+      if (
+        ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(
+          e.key
+        )
+      ) {
+        cancelAutoAdvance();
+      }
+    };
+
+    window.addEventListener('wheel', cancelOnUserScroll, { passive: true, once: true });
+    window.addEventListener('touchmove', cancelOnUserScroll, { passive: true, once: true });
+    window.addEventListener('keydown', cancelOnKey, { passive: true, once: true });
+
+    return () => {
+      clearAutoTimers();
+      window.removeEventListener('wheel', cancelOnUserScroll);
+      window.removeEventListener('touchmove', cancelOnUserScroll);
+      window.removeEventListener('keydown', cancelOnKey);
+    };
+  }, [cancelAutoAdvance, clearAutoTimers, prefersReducedMotion]);
+
+  // Chain each scene automatically only after the previous section's animation completes
+  const scheduleNextScene = useCallback(
+    (nextScene: 2 | 3 | 4, holdMs: number) => {
+      if (
+        prefersReducedMotion ||
+        autoCancelledRef.current ||
+        highestAutoStageRef.current >= nextScene
+      ) {
+        return;
+      }
+
+      const timer = window.setTimeout(() => {
+        if (autoCancelledRef.current || highestAutoStageRef.current >= nextScene) {
+          return;
+        }
+        highestAutoStageRef.current = nextScene;
+        scrollToScene(`scene-${nextScene}`);
+      }, holdMs);
+
+      autoTimersRef.current.push(timer);
+    },
+    [prefersReducedMotion, scrollToScene]
+  );
+
+  const handleIntro1Complete = useCallback(() => {
+    scheduleNextScene(2, 450);
+  }, [scheduleNextScene]);
+
+  const handleIntro2Complete = useCallback(() => {
+    scheduleNextScene(3, 850);
+  }, [scheduleNextScene]);
+
+  const handleIntro3Complete = useCallback(() => {
+    scheduleNextScene(4, 900);
+  }, [scheduleNextScene]);
+
+  const handleSkipIntro = useCallback(() => {
+    cancelAutoAdvance();
+    highestAutoStageRef.current = 4;
+    unlockMediaSilently();
+    scrollToScene('scene-4');
+  }, [cancelAutoAdvance, scrollToScene, unlockMediaSilently]);
+
+  const startVideoLandingPlayback = useCallback(async () => {
+    const video = videoRef.current;
+    const audio = audioRef.current;
+
+    if (AUDIO_MODE === 'separate') {
+      if (video) {
+        video.muted = true;
+        video.loop = true;
+        void video.play().catch(() => {});
+      }
+      if (audio && !audioFinishedRef.current) {
+        audio.muted = isMuted;
+        try {
+          await audio.play();
+          setIsPlaying(true);
+          setSoundBlocked(false);
+          setNeedsResume(false);
+        } catch {
+          setIsPlaying(false);
+          setSoundBlocked(true);
+        }
+      }
+      return;
+    }
+
+    if (!video) return;
+    const shouldMute = isMuted || audioFinishedRef.current || !audioUnlocked;
+    video.muted = shouldMute;
+    video.loop = audioFinishedRef.current;
+
+    try {
+      await video.play();
+      setIsPlaying(true);
+      setNeedsResume(false);
+      if (!audioUnlocked && !isMuted && !audioFinishedRef.current) {
+        setSoundBlocked(true);
+      } else {
+        setSoundBlocked(false);
+      }
+    } catch {
+      video.muted = true;
+      try {
+        await video.play();
+        setIsPlaying(true);
+        setSoundBlocked(true);
+      } catch {
+        setIsPlaying(false);
+        setSoundBlocked(true);
+      }
+    }
+  }, [audioUnlocked, isMuted]);
+
+  const pauseVideoLandingPlayback = useCallback(() => {
+    const video = videoRef.current;
+    const audio = audioRef.current;
+    const currentlyPlaying =
+      AUDIO_MODE === 'separate'
+        ? Boolean(audio && !audio.paused)
+        : Boolean(video && !video.paused);
+
+    wasPlayingBeforeLeaveRef.current = currentlyPlaying;
+    if (video && !video.paused) video.pause();
+    if (AUDIO_MODE === 'separate' && audio && !audio.paused) audio.pause();
+    setIsPlaying(false);
+  }, []);
+
+  useEffect(() => {
+    const section = videoSectionRef.current;
+    const video = videoRef.current;
+    const audio = audioRef.current;
+    if (!section || !video) return;
+
+    const handleVideoEnded = () => {
+      if (AUDIO_MODE === 'video' && !audioFinishedRef.current) {
+        audioFinishedRef.current = true;
+        setAudioProgress(1);
+        video.muted = true;
+        video.loop = true;
+        video.currentTime = 0;
+        void video.play().catch(() => {});
+      }
+    };
+
+    const handleAudioEnded = () => {
+      audioFinishedRef.current = true;
+      setAudioProgress(1);
+    };
+
+    const handleAudioTime = () => {
+      if (audio && audio.duration > 0) {
+        setAudioProgress(Math.min(1, audio.currentTime / audio.duration));
+      }
+    };
+
+    video.addEventListener('ended', handleVideoEnded);
+    audio?.addEventListener('ended', handleAudioEnded);
+    audio?.addEventListener('timeupdate', handleAudioTime);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+
+        if (entry.intersectionRatio >= 0.6) {
+          inVideoSceneRef.current = true;
+          if (!prefersReducedMotion) {
+            void startVideoLandingPlayback();
+          }
+        } else {
+          inVideoSceneRef.current = false;
+          pauseVideoLandingPlayback();
+        }
+      },
+      { threshold: [0, 0.6, 0.9] }
+    );
+
+    observer.observe(section);
+    return () => {
+      observer.disconnect();
+      video.removeEventListener('ended', handleVideoEnded);
+      audio?.removeEventListener('ended', handleAudioEnded);
+      audio?.removeEventListener('timeupdate', handleAudioTime);
+    };
+  }, [pauseVideoLandingPlayback, prefersReducedMotion, startVideoLandingPlayback]);
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        pauseVideoLandingPlayback();
+      } else if (inVideoSceneRef.current && wasPlayingBeforeLeaveRef.current) {
+        wasPlayingBeforeLeaveRef.current = false;
+        const target =
+          AUDIO_MODE === 'separate' ? audioRef.current : videoRef.current;
+        if (AUDIO_MODE === 'separate') {
+          void videoRef.current?.play().catch(() => {});
+        }
+        target
+          ?.play()
+          .then(() => {
+            setIsPlaying(true);
+            setNeedsResume(false);
+          })
+          .catch(() => {
+            setNeedsResume(true);
+          });
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () =>
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [pauseVideoLandingPlayback]);
+
+  const handleVideoTimeUpdate = useCallback((progress: number) => {
+    if (AUDIO_MODE === 'video' && !audioFinishedRef.current) {
+      setAudioProgress(progress);
+    }
+  }, []);
+
+  const handlePlaySound = async () => {
+    const video = videoRef.current;
+    const audio = audioRef.current;
+    setAudioUnlocked(true);
+    setIsMuted(false);
+    setSoundBlocked(false);
+    setNeedsResume(false);
+
+    if (AUDIO_MODE === 'separate') {
+      if (video && video.paused) void video.play().catch(() => {});
+      if (audio) {
+        audio.muted = false;
+        try {
+          await audio.play();
+          setIsPlaying(true);
+        } catch {
+          setAudioFailed(true);
+        }
+      }
+      return;
+    }
+
+    if (!video) return;
+    if (audioFinishedRef.current) {
+      audioFinishedRef.current = false;
+      video.currentTime = 0;
+    }
+    video.loop = false;
+    video.muted = false;
+    try {
+      await video.play();
+      setIsPlaying(true);
+    } catch {
+      setSoundBlocked(true);
+    }
+  };
+
+  const handleTogglePlayPause = async () => {
+    const video = videoRef.current;
+    const audio = audioRef.current;
+
+    if (AUDIO_MODE === 'separate') {
+      if (!audio) return;
+      if (isPlaying) {
+        audio.pause();
+        video?.pause();
+        setIsPlaying(false);
+      } else {
+        try {
+          void video?.play().catch(() => {});
+          await audio.play();
+          setIsPlaying(true);
+          setSoundBlocked(false);
+          setNeedsResume(false);
+        } catch {
+          setSoundBlocked(true);
+        }
+      }
+      return;
+    }
+
+    if (!video) return;
+    if (!video.paused) {
+      video.pause();
+      setIsPlaying(false);
+    } else {
+      setAudioUnlocked(true);
+      video.muted = isMuted || audioFinishedRef.current;
+      video.loop = audioFinishedRef.current;
+      try {
+        await video.play();
+        setIsPlaying(true);
+        setSoundBlocked(false);
+        setNeedsResume(false);
+      } catch {
+        setSoundBlocked(true);
+      }
+    }
+  };
+
+  const handleToggleMute = () => {
+    const next = !isMuted;
+    setIsMuted(next);
+    if (AUDIO_MODE === 'separate') {
+      if (audioRef.current) audioRef.current.muted = next;
+    } else if (videoRef.current && !audioFinishedRef.current) {
+      videoRef.current.muted = next;
+    }
+    if (!next) setSoundBlocked(false);
+  };
+
+  const handleReplay = async () => {
+    const video = videoRef.current;
+    const audio = audioRef.current;
+    audioFinishedRef.current = false;
+    setAudioUnlocked(true);
+    setSoundBlocked(false);
+    setNeedsResume(false);
+    setAudioProgress(0);
+
+    if (AUDIO_MODE === 'separate') {
+      if (video) {
+        video.currentTime = 0;
+        void video.play().catch(() => {});
+      }
+      if (audio) {
+        audio.currentTime = 0;
+        audio.muted = isMuted;
+        try {
+          await audio.play();
+          setIsPlaying(true);
+        } catch {
+          setSoundBlocked(true);
+        }
+      }
+      return;
+    }
+
+    if (!video) return;
+    video.loop = false;
+    video.currentTime = 0;
+    video.muted = isMuted;
+    try {
+      await video.play();
+      setIsPlaying(true);
+    } catch {
+      setSoundBlocked(true);
+    }
+  };
+
+  return (
+    <div className="relative bg-[#06150d] text-[#f5f0df]">
+      {/* Z-0: Dawn -> Morning scroll cross-fade + Intro-only Nature Effects */}
+      <Atmosphere
+        activeScene={activeScene}
+        introOpacity={introAtmosphereOpacity}
+        intro2Warmth={introWarmth}
+        qualityTier={qualityTier}
+      />
+
+      {/* Z-10: Rotating 3D Natural Stone pedestal */}
+      <motion.div
+        className="fixed inset-x-0 bottom-[74px] sm:bottom-[58px] md:bottom-0 [@media(max-height:500px)]:bottom-1 h-[36svh] sm:h-[46svh] md:h-[58svh] [@media(max-height:500px)]:h-[29svh] flex items-center justify-center pointer-events-none z-10 px-2"
+        style={
+          prefersReducedMotion
+            ? { opacity: stoneOpacity }
+            : { y: stoneY, scale: stoneScale, opacity: stoneOpacity }
+        }
+        aria-hidden="true"
+      >
+        <div className="w-[min(92vw,640px)] h-full">
+          <NaturalStone
+            active={stoneActive}
+            reducedMotion={prefersReducedMotion}
+          />
+        </div>
+      </motion.div>
+
+      {/* Z-15: 3-Layer SVG Plant Artwork & Staged Curtain (fades out before Video Landing) */}
+      <PlantFrame
+        activeScene={activeScene}
+        qualityTier={qualityTier}
+        introPlantsOpacity={introPlantsOpacity}
+        backY={plantsBackY}
+        midY={plantsMidY}
+        frontY={plantsFrontY}
+        curtainTopY={curtainTopY}
+        curtainFrontLeftX={curtainFrontLeftX}
+        curtainFrontRightX={curtainFrontRightX}
+        curtainMidLeftX={curtainMidLeftX}
+        curtainMidRightX={curtainMidRightX}
+        curtainBackLeftX={curtainBackLeftX}
+        curtainBackRightX={curtainBackRightX}
+        curtainOpacity={curtainOpacity}
+      />
+
+      {/* Z-30: Three-leaf progress indicator across the 3 Intro scenes */}
+      <IntroProgress activeScene={activeScene} />
+
+      {/* Scrollable 4-scene content (3 Intros + Video Landing) */}
+      <main className="relative">
+        <SceneIntro1
+          onComplete={handleIntro1Complete}
+          onSkipIntro={handleSkipIntro}
+          contentY={intro1Y}
+          contentScale={intro1Scale}
+          contentOpacity={intro1Opacity}
+          contentFilter={intro1Filter}
+        />
+
+        <SceneIntro2
+          onComplete={handleIntro2Complete}
+          onSkipIntro={handleSkipIntro}
+          contentY={intro2Y}
+          contentScale={intro2Scale}
+          contentOpacity={intro2Opacity}
+          contentFilter={intro2Filter}
+        />
+
+        <SceneIntro3
+          onComplete={handleIntro3Complete}
+          onSkipIntro={handleSkipIntro}
+          contentScale={intro3Scale}
+          contentOpacity={intro3Opacity}
+          contentFilter={intro3Filter}
+        />
+
+        <SceneVideo
+          sectionRef={videoSectionRef}
+          videoRef={videoRef}
+          audioRef={audioRef}
+          windowScale={videoScale}
+          windowRadius={videoRadius}
+          windowOpacity={videoOpacity}
+          windowFilter={videoFilter}
+          isPlaying={isPlaying}
+          isMuted={isMuted}
+          preloadMode={
+            activeScene >= 2 || audioUnlocked || prefersReducedMotion
+              ? 'auto'
+              : 'metadata'
+          }
+          soundBlocked={soundBlocked}
+          needsResume={needsResume}
+          videoFailed={videoFailed}
+          audioFailed={audioFailed}
+          audioProgress={audioProgress}
+          onVideoError={() => setVideoFailed(true)}
+          onAudioError={() => setAudioFailed(true)}
+          onVideoTimeUpdate={handleVideoTimeUpdate}
+          onPlaySound={handlePlaySound}
+          onTogglePlayPause={handleTogglePlayPause}
+          onToggleMute={handleToggleMute}
+          onReplay={handleReplay}
+        />
+      </main>
+    </div>
+  );
+};
+
+export default App;
