@@ -49,7 +49,8 @@ export const SceneIntro2: React.FC<SceneIntro2Props> = ({
         <MaskRiseText
           text="Hindusthan College of Engineering and Technology"
           as="h1"
-          className="font-college font-normal text-2xl sm:text-3xl md:text-4xl lg:text-5xl [@media(max-height:500px)]:text-xl leading-[1.15] tracking-[-0.01em] max-w-3xl text-center text-[#f5f0df] text-balance px-3 drop-shadow-[0_4px_18px_rgba(6,21,13,0.95)]"
+          className="font-college font-normal text-[1.75rem] sm:text-4xl md:text-[2.65rem] lg:text-5xl [@media(max-height:500px)]:text-xl leading-[1.16] tracking-[-0.01em] max-w-3xl text-center text-balance px-3 drop-shadow-[0_4px_18px_rgba(6,21,13,0.95)]"
+          wordClassName="bg-gradient-to-br from-[#fffdf7] via-[#f6e5b8] to-[#e3b866] bg-clip-text text-transparent"
           delayOffset={0.08}
           onComplete={onComplete}
         />

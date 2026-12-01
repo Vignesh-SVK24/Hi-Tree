@@ -70,7 +70,8 @@ export const SceneIntro3: React.FC<SceneIntro3Props> = ({
         <BlurInText
           text="Artificial Intelligence and Machine Learning"
           as="h2"
-          className="font-department font-normal text-2xl sm:text-3xl md:text-4xl lg:text-5xl [@media(max-height:500px)]:text-xl leading-[1.15] tracking-[0.01em] max-w-3xl text-center text-[#f5f0df] text-balance px-3 drop-shadow-[0_4px_20px_rgba(6,21,13,0.95)]"
+          className="font-department font-normal text-[1.75rem] sm:text-4xl md:text-[2.65rem] lg:text-5xl [@media(max-height:500px)]:text-xl leading-[1.16] tracking-[0.01em] max-w-3xl text-center text-balance px-3 drop-shadow-[0_4px_20px_rgba(6,21,13,0.95)]"
+          wordClassName="bg-gradient-to-br from-[#fffdf7] via-[#d7f2dc] to-[#a8c96a] bg-clip-text text-transparent"
           delayOffset={0.08}
           onComplete={handleDecodeComplete}
         />

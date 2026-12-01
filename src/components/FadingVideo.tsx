@@ -80,7 +80,11 @@ export const FadingVideo: React.FC<FadingVideoProps> = ({
   }, [loopFading, onTimeUpdate, videoRef]);
 
   return (
-    <div className="relative w-full h-full bg-[#06150d]">
+    <div
+      className="relative w-full h-full bg-[#06150d] select-none"
+      style={{ WebkitTouchCallout: 'none' }}
+      onContextMenu={(e) => e.preventDefault()}
+    >
       <canvas
         ref={posterCanvasRef}
         aria-hidden="true"
@@ -98,6 +102,11 @@ export const FadingVideo: React.FC<FadingVideoProps> = ({
         playsInline
         preload={preloadMode}
         muted={AUDIO_MODE === 'separate' ? true : isMuted}
+        controlsList="nodownload noplaybackrate"
+        disablePictureInPicture
+        disableRemotePlayback
+        onContextMenu={(e) => e.preventDefault()}
+        onDragStart={(e) => e.preventDefault()}
         onError={onError}
       />
     </div>

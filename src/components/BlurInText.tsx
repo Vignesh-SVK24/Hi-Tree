@@ -4,6 +4,7 @@ import { motion, useInView, useReducedMotion } from 'motion/react';
 interface BlurInTextProps {
   text: string;
   className?: string;
+  wordClassName?: string;
   as?: 'h1' | 'h2' | 'p';
   delayOffset?: number;
   onComplete?: () => void;
@@ -18,6 +19,7 @@ const ENTRANCE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export const BlurInText: React.FC<BlurInTextProps> = ({
   text,
   className = '',
+  wordClassName = '',
   as: Component = 'h2',
   delayOffset = 0.08,
   onComplete,
@@ -39,7 +41,7 @@ export const BlurInText: React.FC<BlurInTextProps> = ({
         {words.map((word, index) => (
           <motion.span
             key={`${word}-${index}`}
-            className="inline-block"
+            className={`inline-block ${wordClassName}`}
             initial={
               prefersReducedMotion
                 ? { opacity: 0 }
