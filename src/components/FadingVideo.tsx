@@ -7,6 +7,7 @@ interface FadingVideoProps {
   preloadMode: 'metadata' | 'auto';
   onError: () => void;
   onTimeUpdate: (progress: number) => void;
+  onTogglePlayPause?: () => void;
 }
 
 /**
@@ -20,6 +21,7 @@ export const FadingVideo: React.FC<FadingVideoProps> = ({
   preloadMode,
   onError,
   onTimeUpdate,
+  onTogglePlayPause,
 }) => {
   const posterCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [ready, setReady] = useState(false);
@@ -50,6 +52,10 @@ export const FadingVideo: React.FC<FadingVideoProps> = ({
       captureFirstFrame();
     };
 
+    if (video.readyState >= 2) {
+      handleLoadedData();
+    }
+
     const handleTime = () => {
       if (video.duration > 0) {
         onTimeUpdate(Math.min(1, video.currentTime / video.duration));
@@ -71,10 +77,14 @@ export const FadingVideo: React.FC<FadingVideoProps> = ({
     };
 
     video.addEventListener('loadeddata', handleLoadedData);
+    video.addEventListener('canplay', handleLoadedData);
+    video.addEventListener('playing', handleLoadedData);
     video.addEventListener('timeupdate', handleTime);
 
     return () => {
       video.removeEventListener('loadeddata', handleLoadedData);
+      video.removeEventListener('canplay', handleLoadedData);
+      video.removeEventListener('playing', handleLoadedData);
       video.removeEventListener('timeupdate', handleTime);
     };
   }, [loopFading, onTimeUpdate, videoRef]);
@@ -95,7 +105,7 @@ export const FadingVideo: React.FC<FadingVideoProps> = ({
 
       <video
         ref={videoRef}
-        className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-[500ms] ease-out ${
+        className={`absolute inset-0 w-full h-full object-contain cursor-pointer transition-opacity duration-[500ms] ease-out ${
           ready ? 'opacity-100' : 'opacity-0'
         }`}
         src={MEDIA_PATHS.video}
@@ -105,6 +115,7 @@ export const FadingVideo: React.FC<FadingVideoProps> = ({
         controlsList="nodownload noplaybackrate"
         disablePictureInPicture
         disableRemotePlayback
+        onClick={onTogglePlayPause}
         onContextMenu={(e) => e.preventDefault()}
         onDragStart={(e) => e.preventDefault()}
         onError={onError}

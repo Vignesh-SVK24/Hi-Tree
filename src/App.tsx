@@ -37,11 +37,21 @@ export const App: React.FC = () => {
 
   const audioFinishedRef = useRef(false);
   const hasStartedUnmutedRef = useRef(false);
+  const audioUnlockedRef = useRef(false);
+  const isMutedRef = useRef(false);
   const inVideoSceneRef = useRef(false);
   const wasPlayingBeforeLeaveRef = useRef(false);
   const autoTimersRef = useRef<number[]>([]);
   const autoCancelledRef = useRef(false);
   const highestAutoStageRef = useRef<1 | 2 | 3 | 4>(1);
+
+  useEffect(() => {
+    audioUnlockedRef.current = audioUnlocked;
+  }, [audioUnlocked]);
+
+  useEffect(() => {
+    isMutedRef.current = isMuted;
+  }, [isMuted]);
 
   // Restore smooth scroll & snap after initial Scene 1 reset, and ensure reload/bfcache starts at Scene 1
   useEffect(() => {
@@ -255,6 +265,7 @@ export const App: React.FC = () => {
   );
 
   const unlockMediaSilently = useCallback(() => {
+    audioUnlockedRef.current = true;
     setAudioUnlocked(true);
     const target: HTMLMediaElement | null =
       AUDIO_MODE === 'separate' ? audioRef.current : videoRef.current;
@@ -355,6 +366,8 @@ export const App: React.FC = () => {
   const startVideoLandingPlayback = useCallback(async () => {
     const video = videoRef.current;
     const audio = audioRef.current;
+    const mutedPref = isMutedRef.current;
+    const unlockedPref = audioUnlockedRef.current;
 
     if (AUDIO_MODE === 'separate') {
       if (video) {
@@ -363,7 +376,7 @@ export const App: React.FC = () => {
         void video.play().catch(() => {});
       }
       if (audio && !audioFinishedRef.current) {
-        audio.muted = isMuted;
+        audio.muted = mutedPref;
         try {
           await audio.play();
           setIsPlaying(true);
@@ -378,7 +391,7 @@ export const App: React.FC = () => {
     }
 
     if (!video) return;
-    const shouldMute = isMuted || audioFinishedRef.current || !audioUnlocked;
+    const shouldMute = mutedPref || audioFinishedRef.current || !unlockedPref;
     video.muted = shouldMute;
     video.loop = audioFinishedRef.current;
 
@@ -386,7 +399,7 @@ export const App: React.FC = () => {
       await video.play();
       setIsPlaying(true);
       setNeedsResume(false);
-      if (!audioUnlocked && !isMuted && !audioFinishedRef.current) {
+      if (!unlockedPref && !mutedPref && !audioFinishedRef.current) {
         setSoundBlocked(true);
       } else {
         setSoundBlocked(false);
@@ -405,7 +418,7 @@ export const App: React.FC = () => {
         setSoundBlocked(true);
       }
     }
-  }, [audioUnlocked, isMuted]);
+  }, []);
 
   const pauseVideoLandingPlayback = useCallback(() => {
     const video = videoRef.current;
@@ -449,7 +462,24 @@ export const App: React.FC = () => {
       }
     };
 
+    const handleMediaPlay = () => {
+      setIsPlaying(true);
+    };
+
+    const handleMediaPause = () => {
+      setIsPlaying(false);
+    };
+
     video.addEventListener('ended', handleVideoEnded);
+    if (AUDIO_MODE === 'video') {
+      video.addEventListener('play', handleMediaPlay);
+      video.addEventListener('playing', handleMediaPlay);
+      video.addEventListener('pause', handleMediaPause);
+    } else {
+      audio?.addEventListener('play', handleMediaPlay);
+      audio?.addEventListener('playing', handleMediaPlay);
+      audio?.addEventListener('pause', handleMediaPause);
+    }
     audio?.addEventListener('ended', handleAudioEnded);
     audio?.addEventListener('timeupdate', handleAudioTime);
 
@@ -459,11 +489,13 @@ export const App: React.FC = () => {
         if (!entry) return;
 
         if (entry.intersectionRatio >= 0.6) {
-          inVideoSceneRef.current = true;
-          if (!prefersReducedMotion) {
-            void startVideoLandingPlayback();
+          if (!inVideoSceneRef.current) {
+            inVideoSceneRef.current = true;
+            if (!prefersReducedMotion) {
+              void startVideoLandingPlayback();
+            }
           }
-        } else {
+        } else if (inVideoSceneRef.current) {
           inVideoSceneRef.current = false;
           pauseVideoLandingPlayback();
         }
@@ -475,6 +507,12 @@ export const App: React.FC = () => {
     return () => {
       observer.disconnect();
       video.removeEventListener('ended', handleVideoEnded);
+      video.removeEventListener('play', handleMediaPlay);
+      video.removeEventListener('playing', handleMediaPlay);
+      video.removeEventListener('pause', handleMediaPause);
+      audio?.removeEventListener('play', handleMediaPlay);
+      audio?.removeEventListener('playing', handleMediaPlay);
+      audio?.removeEventListener('pause', handleMediaPause);
       audio?.removeEventListener('ended', handleAudioEnded);
       audio?.removeEventListener('timeupdate', handleAudioTime);
     };
@@ -592,6 +630,7 @@ export const App: React.FC = () => {
       video.pause();
       setIsPlaying(false);
     } else {
+      audioUnlockedRef.current = true;
       setAudioUnlocked(true);
       video.muted = isMuted || audioFinishedRef.current;
       video.loop = audioFinishedRef.current;
@@ -601,7 +640,16 @@ export const App: React.FC = () => {
         setSoundBlocked(false);
         setNeedsResume(false);
       } catch {
-        setSoundBlocked(true);
+        video.muted = true;
+        try {
+          await video.play();
+          setIsPlaying(true);
+          setSoundBlocked(true);
+          setNeedsResume(false);
+        } catch {
+          setIsPlaying(false);
+          setSoundBlocked(true);
+        }
       }
     }
   };

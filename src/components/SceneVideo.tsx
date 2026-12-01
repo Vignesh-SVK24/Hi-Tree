@@ -122,6 +122,7 @@ export const SceneVideo: React.FC<SceneVideoProps> = ({
               preloadMode={preloadMode}
               onError={onVideoError}
               onTimeUpdate={onVideoTimeUpdate}
+              onTogglePlayPause={onTogglePlayPause}
             />
           ) : (
             <div
