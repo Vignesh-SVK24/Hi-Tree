@@ -9,7 +9,7 @@ export const MEDIA_PATHS = {
   audio: './media/audio.mp3',
 } as const;
 
-export const AUDIO_MODE: AudioMode = 'video';
+export const AUDIO_MODE: AudioMode = 'separate';
 
 export const STONE_CONFIG = {
   /** Base Y-axis rotation speed in radians/sec. */

@@ -145,7 +145,7 @@ export const SceneVideo: React.FC<SceneVideoProps> = ({
             <audio
               ref={audioRef}
               src={MEDIA_PATHS.audio}
-              preload="metadata"
+              preload="auto"
               onError={onAudioError}
             />
           )}
