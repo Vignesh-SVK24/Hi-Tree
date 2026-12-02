@@ -36,8 +36,10 @@ export const App: React.FC = () => {
   const [audioProgress, setAudioProgress] = useState(0);
 
   const AUDIO_DELAY_SECONDS = 8.2;
+  const LOOP_TRIM_START_SECONDS = 6;
   const audioFinishedRef = useRef(false);
   const audioStartedRef = useRef(false);
+  const videoPassCountRef = useRef(0);
   const hasStartedUnmutedRef = useRef(false);
   const audioUnlockedRef = useRef(false);
   const isMutedRef = useRef(false);
@@ -379,7 +381,7 @@ export const App: React.FC = () => {
     if (AUDIO_MODE === 'separate') {
       if (video) {
         video.muted = true;
-        video.loop = true;
+        video.loop = false;
         try {
           await video.play();
           setIsPlaying(true);
@@ -460,6 +462,14 @@ export const App: React.FC = () => {
     if (!section || !video) return;
 
     const handleVideoEnded = () => {
+      if (AUDIO_MODE === 'separate') {
+        videoPassCountRef.current += 1;
+        video.loop = false;
+        video.currentTime = LOOP_TRIM_START_SECONDS;
+        void video.play().catch(() => {});
+        return;
+      }
+
       if (AUDIO_MODE === 'video' && !audioFinishedRef.current) {
         audioFinishedRef.current = true;
         setAudioProgress(1);
@@ -486,6 +496,7 @@ export const App: React.FC = () => {
     };
 
     const handleMediaPause = () => {
+      if (video.ended) return;
       setIsPlaying(false);
     };
 
@@ -635,6 +646,7 @@ export const App: React.FC = () => {
       if (shouldRestartFromZero) {
         audioFinishedRef.current = false;
         audioStartedRef.current = false;
+        videoPassCountRef.current = 0;
         setAudioProgress(0);
         if (video) video.currentTime = 0;
         if (audio) {
@@ -713,7 +725,7 @@ export const App: React.FC = () => {
         setAudioUnlocked(true);
         if (video) {
           video.muted = true;
-          video.loop = true;
+          video.loop = false;
           void video.play().catch(() => {});
         }
         setIsPlaying(true);
@@ -789,6 +801,7 @@ export const App: React.FC = () => {
 
     if (AUDIO_MODE === 'separate') {
       audioStartedRef.current = false;
+      videoPassCountRef.current = 0;
       if (audio) {
         audio.pause();
         audio.currentTime = 0;
@@ -796,7 +809,7 @@ export const App: React.FC = () => {
       }
       if (video) {
         video.muted = true;
-        video.loop = true;
+        video.loop = false;
         video.currentTime = 0;
         void video.play().catch(() => {});
       }
