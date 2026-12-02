@@ -103,6 +103,17 @@ export const FadingVideo: React.FC<FadingVideoProps> = ({
         }`}
       />
 
+      {!ready && (
+        <div
+          aria-live="polite"
+          className="absolute inset-0 flex items-center justify-center pointer-events-none"
+        >
+          <span className="liquid-glass rounded-full px-5 py-2 text-xs sm:text-sm text-[#f5f0df]/85 tracking-wide">
+            Loading video…
+          </span>
+        </div>
+      )}
+
       <video
         ref={videoRef}
         className={`absolute inset-0 w-full h-full object-contain cursor-pointer transition-opacity duration-[500ms] ease-out ${

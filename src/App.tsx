@@ -276,7 +276,7 @@ export const App: React.FC = () => {
     target
       .play()
       .then(() => {
-        if (!inVideoSceneRef.current) {
+        if (!inVideoSceneRef.current && highestAutoStageRef.current < 4) {
           target.pause();
           target.currentTime = 0;
         }
@@ -577,8 +577,13 @@ export const App: React.FC = () => {
           await audio.play();
           hasStartedUnmutedRef.current = true;
           setIsPlaying(true);
+          setAudioFailed(false);
         } catch {
-          setAudioFailed(true);
+          if (audio.error) {
+            setAudioFailed(true);
+          } else {
+            setSoundBlocked(true);
+          }
         }
       }
       return;
@@ -607,19 +612,37 @@ export const App: React.FC = () => {
 
     if (AUDIO_MODE === 'separate') {
       if (!audio) return;
-      if (isPlaying) {
+      const mediaPlaying = !audio.paused || Boolean(video && !video.paused && audioFinishedRef.current);
+      if (mediaPlaying) {
         audio.pause();
         video?.pause();
         setIsPlaying(false);
       } else {
-        try {
-          void video?.play().catch(() => {});
-          await audio.play();
+        audioUnlockedRef.current = true;
+        setAudioUnlocked(true);
+        if (video) {
+          video.muted = true;
+          video.loop = true;
+          void video.play().catch(() => {});
+        }
+        if (audioFinishedRef.current) {
           setIsPlaying(true);
+          return;
+        }
+        audio.muted = isMuted;
+        try {
+          await audio.play();
+          hasStartedUnmutedRef.current = true;
+          setIsPlaying(true);
+          setAudioFailed(false);
           setSoundBlocked(false);
           setNeedsResume(false);
         } catch {
-          setSoundBlocked(true);
+          if (audio.error) {
+            setAudioFailed(true);
+          } else {
+            setSoundBlocked(true);
+          }
         }
       }
       return;
@@ -793,11 +816,7 @@ export const App: React.FC = () => {
           windowFilter={videoFilter}
           isPlaying={isPlaying}
           isMuted={isMuted}
-          preloadMode={
-            activeScene >= 2 || audioUnlocked || prefersReducedMotion
-              ? 'auto'
-              : 'metadata'
-          }
+          preloadMode="auto"
           soundBlocked={soundBlocked}
           needsResume={needsResume}
           videoFailed={videoFailed}
