@@ -35,7 +35,9 @@ export const App: React.FC = () => {
   const [audioFailed, setAudioFailed] = useState(false);
   const [audioProgress, setAudioProgress] = useState(0);
 
+  const AUDIO_DELAY_SECONDS = 9.5;
   const audioFinishedRef = useRef(false);
+  const audioStartedRef = useRef(false);
   const hasStartedUnmutedRef = useRef(false);
   const audioUnlockedRef = useRef(false);
   const isMutedRef = useRef(false);
@@ -276,7 +278,12 @@ export const App: React.FC = () => {
     target
       .play()
       .then(() => {
-        if (!inVideoSceneRef.current && highestAutoStageRef.current < 4) {
+        if (AUDIO_MODE === 'separate') {
+          if (!audioStartedRef.current) {
+            target.pause();
+            target.currentTime = 0;
+          }
+        } else if (!inVideoSceneRef.current && highestAutoStageRef.current < 4) {
           target.pause();
           target.currentTime = 0;
         }
@@ -373,18 +380,30 @@ export const App: React.FC = () => {
       if (video) {
         video.muted = true;
         video.loop = true;
-        void video.play().catch(() => {});
-      }
-      if (audio && !audioFinishedRef.current) {
-        audio.muted = mutedPref;
         try {
-          await audio.play();
+          await video.play();
           setIsPlaying(true);
-          setSoundBlocked(false);
           setNeedsResume(false);
         } catch {
           setIsPlaying(false);
+        }
+      }
+      if (audio && !audioFinishedRef.current) {
+        if (!unlockedPref && !mutedPref) {
           setSoundBlocked(true);
+        } else {
+          setSoundBlocked(false);
+          if (video && video.currentTime >= AUDIO_DELAY_SECONDS && !audioStartedRef.current) {
+            audioStartedRef.current = true;
+            audio.muted = mutedPref;
+            try {
+              await audio.play();
+              hasStartedUnmutedRef.current = !mutedPref;
+            } catch {
+              audioStartedRef.current = false;
+              setSoundBlocked(true);
+            }
+          }
         }
       }
       return;
@@ -471,15 +490,9 @@ export const App: React.FC = () => {
     };
 
     video.addEventListener('ended', handleVideoEnded);
-    if (AUDIO_MODE === 'video') {
-      video.addEventListener('play', handleMediaPlay);
-      video.addEventListener('playing', handleMediaPlay);
-      video.addEventListener('pause', handleMediaPause);
-    } else {
-      audio?.addEventListener('play', handleMediaPlay);
-      audio?.addEventListener('playing', handleMediaPlay);
-      audio?.addEventListener('pause', handleMediaPause);
-    }
+    video.addEventListener('play', handleMediaPlay);
+    video.addEventListener('playing', handleMediaPlay);
+    video.addEventListener('pause', handleMediaPause);
     audio?.addEventListener('ended', handleAudioEnded);
     audio?.addEventListener('timeupdate', handleAudioTime);
 
@@ -549,6 +562,40 @@ export const App: React.FC = () => {
   const handleVideoTimeUpdate = useCallback((progress: number) => {
     if (AUDIO_MODE === 'video' && !audioFinishedRef.current) {
       setAudioProgress(progress);
+      return;
+    }
+
+    if (AUDIO_MODE === 'separate') {
+      const video = videoRef.current;
+      const audio = audioRef.current;
+      if (
+        video &&
+        audio &&
+        !video.paused &&
+        !audioFinishedRef.current &&
+        !audioStartedRef.current &&
+        video.currentTime >= AUDIO_DELAY_SECONDS
+      ) {
+        audioStartedRef.current = true;
+        audio.muted = isMutedRef.current;
+        audio
+          .play()
+          .then(() => {
+            if (!isMutedRef.current) {
+              hasStartedUnmutedRef.current = true;
+            }
+            setAudioFailed(false);
+            setSoundBlocked(false);
+          })
+          .catch(() => {
+            audioStartedRef.current = false;
+            if (audio.error) {
+              setAudioFailed(true);
+            } else {
+              setSoundBlocked(true);
+            }
+          });
+      }
     }
   }, []);
 
@@ -564,26 +611,50 @@ export const App: React.FC = () => {
     setNeedsResume(false);
 
     if (AUDIO_MODE === 'separate') {
+      audioUnlockedRef.current = true;
       if (shouldRestartFromZero) {
         audioFinishedRef.current = false;
+        audioStartedRef.current = false;
         setAudioProgress(0);
         if (video) video.currentTime = 0;
-        if (audio) audio.currentTime = 0;
+        if (audio) {
+          audio.pause();
+          audio.currentTime = 0;
+        }
       }
-      if (video && video.paused) void video.play().catch(() => {});
+      if (video && video.paused) {
+        void video.play().catch(() => {});
+      }
       if (audio) {
         audio.muted = false;
-        try {
-          await audio.play();
-          hasStartedUnmutedRef.current = true;
-          setIsPlaying(true);
-          setAudioFailed(false);
-        } catch {
-          if (audio.error) {
-            setAudioFailed(true);
-          } else {
-            setSoundBlocked(true);
+        if (video && video.currentTime >= AUDIO_DELAY_SECONDS) {
+          audioStartedRef.current = true;
+          try {
+            await audio.play();
+            hasStartedUnmutedRef.current = true;
+            setIsPlaying(true);
+            setAudioFailed(false);
+          } catch {
+            audioStartedRef.current = false;
+            if (audio.error) {
+              setAudioFailed(true);
+            } else {
+              setSoundBlocked(true);
+            }
           }
+        } else {
+          // Unlock audio silently on user gesture so it plays automatically at 9.5s
+          audio
+            .play()
+            .then(() => {
+              if (!audioStartedRef.current) {
+                audio.pause();
+                audio.currentTime = 0;
+              }
+              hasStartedUnmutedRef.current = true;
+            })
+            .catch(() => {});
+          setIsPlaying(true);
         }
       }
       return;
@@ -612,7 +683,7 @@ export const App: React.FC = () => {
 
     if (AUDIO_MODE === 'separate') {
       if (!audio) return;
-      const mediaPlaying = !audio.paused || Boolean(video && !video.paused && audioFinishedRef.current);
+      const mediaPlaying = !audio.paused || Boolean(video && !video.paused);
       if (mediaPlaying) {
         audio.pause();
         video?.pause();
@@ -625,18 +696,17 @@ export const App: React.FC = () => {
           video.loop = true;
           void video.play().catch(() => {});
         }
-        if (audioFinishedRef.current) {
-          setIsPlaying(true);
+        setIsPlaying(true);
+        setSoundBlocked(false);
+        setNeedsResume(false);
+        if (audioFinishedRef.current || !audioStartedRef.current) {
           return;
         }
         audio.muted = isMuted;
         try {
           await audio.play();
           hasStartedUnmutedRef.current = true;
-          setIsPlaying(true);
           setAudioFailed(false);
-          setSoundBlocked(false);
-          setNeedsResume(false);
         } catch {
           if (audio.error) {
             setAudioFailed(true);
@@ -698,20 +768,19 @@ export const App: React.FC = () => {
     setAudioProgress(0);
 
     if (AUDIO_MODE === 'separate') {
+      audioStartedRef.current = false;
+      if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+        audio.muted = isMuted;
+      }
       if (video) {
+        video.muted = true;
+        video.loop = true;
         video.currentTime = 0;
         void video.play().catch(() => {});
       }
-      if (audio) {
-        audio.currentTime = 0;
-        audio.muted = isMuted;
-        try {
-          await audio.play();
-          setIsPlaying(true);
-        } catch {
-          setSoundBlocked(true);
-        }
-      }
+      setIsPlaying(true);
       return;
     }
 
